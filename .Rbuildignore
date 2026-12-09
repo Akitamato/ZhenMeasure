@@ -1,0 +1,7 @@
+^\.git$
+^\.gitignore$
+^\.Rbuildignore$
+^README\.md$
+^README_zh\.md$
+^LICENSE\.md$
+^docs$

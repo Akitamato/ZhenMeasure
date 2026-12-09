@@ -1,0 +1,9 @@
+"animal_id","breed","sex","birth_date","initial_weigh_date","initial_weight_kg","initial_cage_scale","initial_fasting_hours","final_weigh_date","final_weight_kg","final_cage_scale","final_fasting_hours"
+"000101","Duroc","male",2029-12-07,2030-02-09,28.7,TRUE,12,2030-06-15,118.4,TRUE,12
+"000102","Duroc","female",2029-12-13,2030-02-18,29.8,TRUE,12,2030-06-28,120.3,TRUE,12
+"000103","Duroc","male",2029-12-06,2030-02-14,30.9,TRUE,12,2030-06-13,122.2,TRUE,12
+"000104","Duroc","female",2029-12-12,2030-02-11,32,TRUE,12,2030-06-26,124.1,TRUE,12
+"000105","Duroc","male",2029-12-05,2030-02-07,33.1,TRUE,12,2030-06-11,126,TRUE,12
+"000106","Duroc","female",2029-12-11,2030-02-16,34.2,TRUE,12,2030-06-24,127.9,TRUE,12
+"000107","Duroc","male",2029-12-04,2030-02-12,35.3,TRUE,12,2030-06-09,129.8,TRUE,12
+"000108","Duroc","female",2029-12-10,2030-02-09,36.4,TRUE,12,2030-06-22,131.7,TRUE,12

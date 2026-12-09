@@ -1,0 +1,130 @@
+---
+title: "ZhenMeasure Quick Workflow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ZhenMeasure Quick Workflow}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  eval = FALSE
+)
+```
+
+ZhenMeasure provides a modular workflow for pig feeding station data processing,
+including data reading, QC, phenotype calculation, and structured outputs.
+
+## 1. Core Entry Point
+
+- `run_zhen_measure()` is the main entry point for the full pipeline.
+
+## 2. Run Modes
+
+- `read_only`: load and standardize records.
+- `qc_only`: run Overall/Feed/Weight QC and write QC outputs.
+- `full_run`: run QC and phenotype calculation.
+
+## 3. Visualization Parameters
+
+The plotting capability is controlled by two boolean parameters:
+
+- `growth_curve_test = TRUE`: write a combined PDF named `growth_curves.pdf`.
+- `growth_curve = TRUE`: write one PDF per animal under `growth_curves/`.
+
+The plot layout is 2x3 panels for each animal:
+
+- Original Age vs Feed Intake
+- Original Feed Intake vs Duration
+- Original Age vs Weight
+- Cleaned Age vs Feed Intake
+- Cleaned Feed Intake vs Duration
+- Cleaned Age vs Weight
+
+## 4. Minimal Full Run Example
+
+```{r}
+library(ZhenMeasure)
+
+res <- run_zhen_measure(
+  data_path = "path/to/raw/data",
+  data_type = "YANGXIANG",
+  format_path = "path/to/data_format.json",
+  output_dir = "output/run1",
+  growth_curve = TRUE,
+  growth_curve_test = TRUE,
+  target_weight_stages = "YANGXIANG",
+  phenotype_method = "report"
+)
+```
+
+## 5. Output Files
+
+When `output_dir` is provided, `qc_only` or `full_run` writes:
+
+- `corrected_standard_records.csv`
+- `corrected_records.csv`
+- `corrected_daily_records.csv`
+- `error_type_summary.csv`
+- `animal_qc_summary.csv`
+- `qc_run_summary.txt`
+- `phenotypes.csv` (full run)
+- `growth_curves.pdf` (when `growth_curve_test = TRUE`)
+- `growth_curves/*.pdf` (when `growth_curve = TRUE`)
+
+## 6. QC Method
+
+Since V1.0.0, only the `national_standard` QC method is supported.
+The legacy method has been removed. Optional enhancements include:
+
+- **STL time-series feed anomaly detection** (`use_stl_feed = TRUE`)
+- **Gompertz growth curve weight anomaly detection** (`use_gompertz = TRUE`)
+
+Both are disabled by default. See `?run_zhen_measure` for details.
+
+
+## 7. Whole-day feed imputation
+
+Missing whole-day feed intake uses the same animal's nearby reliable days by
+default. It looks up to 14 calendar days out from each edge of the gap. With
+support on both sides and at least ten reliable days overall, it interpolates
+between the two side medians. With support on one side, it uses up to three
+nearest reliable days. Measured zero remains a valid observation. The daily
+output column `feed_impute_source` records the method or the reason a gap
+remains missing.
+
+Use `config = list(national_standard = list(feed_impute_mode = "national_v2"))`
+to select the original LOESS or feed-on-weight modelling route. When the
+selected method cannot produce a positive finite estimate, the gap remains
+missing. The same configured upper intake limit applies to both modes.
+
+## 8. Optional feeding and official growth traits
+
+```r
+res <- run_zhen_measure(data_path, data_type, format_path,
+                       feeding_traits = c("visits", "resilience"))
+res$feeding_phenotypes
+
+age30 <- ZhenM_calc_standard_age(pigs, target_weight_kg = 30)
+age120 <- ZhenM_calc_standard_age(pigs)
+test_adg <- ZhenM_calc_standard_adg(pigs)
+```
+
+To compare the standard age with the first measured crossing and an interpolated
+daily crossing, use `ZhenM_calc_days_to_weight(result, animal_meta = pigs)`.
+The default target is 120 kg. Other positive targets can still return the
+daily crossings when the weight and age records support them.
+
+To add these columns to the workflow's phenotype table and `phenotypes.csv`,
+pass `config = list(days_to_weight = list(enabled = TRUE, animal_meta = pigs))`
+to `run_zhen_measure()`. The full-trajectory comparison is also returned as
+`result$days_to_weight`.
+
+
+The feeding traits use the whole-window run. Set `feeding_traits = "all"`
+to include meal traits. The standard growth traits take the documented
+weighings and birth data from the animal roster. See the help pages for
+the required fields and result statuses.

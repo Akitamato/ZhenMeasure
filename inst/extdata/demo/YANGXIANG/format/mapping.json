@@ -1,0 +1,62 @@
+{
+  "device_type": "YANGXIANG",
+  "standard_mapping": {
+    "ID": {
+      "source_name": "猪号",
+      "position": 1,
+      "unit": "text"
+    },
+    "AGE": {
+      "source_name": "日龄",
+      "position": 2,
+      "unit": "days"
+    },
+    "Visit_time": {
+      "source_name": "采食开始时间",
+      "position": 3,
+      "unit": "datetime"
+    },
+    "End_time": {
+      "source_name": "采食结束时间",
+      "position": 4,
+      "unit": "datetime"
+    },
+    "Duration": {
+      "source_name": "采食时长",
+      "position": 5,
+      "unit": "s"
+    },
+    "Feed_intake": {
+      "source_name": "采食量",
+      "position": 6,
+      "unit": "g"
+    },
+    "Weight": {
+      "source_name": "进分栏器体重",
+      "position": 7,
+      "unit": "g"
+    },
+    "Weight_time": {
+      "source_name": "进分栏器时间",
+      "position": 8,
+      "unit": "datetime"
+    }
+  },
+  "header_skip": 1,
+  "read_types": {
+    "character_cols": [
+      1
+    ],
+    "numeric_cols": [
+      2,
+      5,
+      6,
+      7
+    ],
+    "date_cols": [
+      3,
+      4,
+      8
+    ]
+  }
+}

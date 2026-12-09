@@ -1,0 +1,49 @@
+{
+  "device_type": "FIRE",
+  "standard_mapping": {
+    "ID": {
+      "source_name": "Transponder",
+      "position": 1,
+      "unit": "text"
+    },
+    "Visit_time": {
+      "source_name": "StartDateTime",
+      "position": 2,
+      "unit": "datetime"
+    },
+    "End_time": {
+      "source_name": "EndDateTime",
+      "position": 3,
+      "unit": "datetime"
+    },
+    "Feed_intake": {
+      "source_name": "FeedIntakeKg",
+      "position": 4,
+      "unit": "kg"
+    },
+    "Weight": {
+      "source_name": "AnimalWeightKg",
+      "position": 5,
+      "unit": "kg"
+    },
+    "Location": {
+      "source_name": "Station",
+      "position": 6,
+      "unit": "text"
+    }
+  },
+  "header_skip": 2,
+  "read_types": {
+    "character_cols": [
+      1
+    ],
+    "numeric_cols": [
+      4,
+      5
+    ],
+    "date_cols": [
+      2,
+      3
+    ]
+  }
+}

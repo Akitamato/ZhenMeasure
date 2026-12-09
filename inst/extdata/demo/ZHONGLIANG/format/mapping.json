@@ -1,0 +1,47 @@
+{
+  "device_type": "ZHONGLIANG",
+  "standard_mapping": {
+    "ID": {
+      "source_name": "猪只编号",
+      "position": 1,
+      "unit": "text"
+    },
+    "record_date": {
+      "source_name": "采食日期",
+      "position": 2,
+      "unit": "date"
+    },
+    "Visit_time": {
+      "source_name": "开始时刻",
+      "position": 3,
+      "unit": "clock"
+    },
+    "End_time": {
+      "source_name": "结束时刻",
+      "position": 4,
+      "unit": "clock"
+    },
+    "Duration": {
+      "source_name": "采食时长(秒)",
+      "position": 5,
+      "unit": "s"
+    },
+    "Feed_intake": {
+      "source_name": "本次采食(克)",
+      "position": 6,
+      "unit": "g"
+    },
+    "Weight": {
+      "source_name": "体重(公斤)",
+      "position": 7,
+      "unit": "kg"
+    },
+    "Location": {
+      "source_name": "站台",
+      "position": 8,
+      "unit": "text"
+    }
+  },
+  "sheet": 1,
+  "source_scope": "SYNTHETIC_DEMO"
+}

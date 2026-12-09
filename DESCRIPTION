@@ -1,0 +1,33 @@
+Package: ZhenMeasure
+Type: Package
+Title: ZhenMeasure: Pig Feeding Station Data Standardization, Quality
+        Control and Phenotype Toolkit
+Version: 1.5.0
+Authors@R: c(
+    person(given = "LiaoYiHui", family = "", role = c("aut", "cre"), email = "yhliao@webmail.hzau.edu.cn"),
+    person(given = "WeiYi", family = "", role = "aut"),
+    person(given = "TangZhenShuang", family = "", role = "aut"),
+    person(given = "YinLiLin", family = "", role = "aut")
+    )
+Maintainer: LiaoYiHui <yhliao@webmail.hzau.edu.cn>
+Description: Standardizes electronic pig feeding-station records and body weights,
+    performs quality control, constructs daily series, and calculates growth,
+    feed intake and feed-efficiency phenotypes. Five native device adapters
+    and a standard data entry support in-memory tables and on-disk inputs.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: data.table, MASS, readxl, xml2, lubridate, zoo, utils, stats,
+        lme4, imputeTS, jsonlite, parallel, RhpcBLASctl, callr (>=
+        3.7.0)
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown, progress
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+RoxygenNote: 7.3.3
+NeedsCompilation: no
+Author: LiaoYiHui [aut, cre],
+  WeiYi [aut],
+  TangZhenShuang [aut],
+  YinLiLin [aut]
+URL: https://github.com/Akitamato/ZhenMeasure
+BugReports: https://github.com/Akitamato/ZhenMeasure/issues

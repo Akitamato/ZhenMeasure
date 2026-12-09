@@ -1,0 +1,49 @@
+{
+  "device_type": "NEDAP",
+  "standard_mapping": {
+    "ID": {
+      "source_name": "responder",
+      "position": 3,
+      "unit": "text"
+    },
+    "Location": {
+      "source_name": "location",
+      "position": 4,
+      "unit": "text"
+    },
+    "Visit_time": {
+      "source_name": "visit_time",
+      "position": 5,
+      "unit": "datetime"
+    },
+    "Duration": {
+      "source_name": "duration",
+      "position": 6,
+      "unit": "s"
+    },
+    "Weight": {
+      "source_name": "weight",
+      "position": 8,
+      "unit": "g"
+    },
+    "Feed_intake": {
+      "source_name": "feed_intake",
+      "position": 9,
+      "unit": "g"
+    }
+  },
+  "header_skip": 0,
+  "read_types": {
+    "character_cols": [
+      3
+    ],
+    "numeric_cols": [
+      6,
+      8,
+      9
+    ],
+    "date_cols": [
+      5
+    ]
+  }
+}

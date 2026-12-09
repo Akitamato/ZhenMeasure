@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 352" width="1000" height="352" role="img" aria-labelledby="title desc">
+<title id="title">How ZhenMeasure calculates pig phenotypes</title>
+<desc id="desc">Five device readers or a standard table supply visits and weights. Intake and weight are checked separately, then joined by pig and date. The resulting measurement window supplies growth and feeding phenotypes. An independent roster of official cage weighings supplies the national-standard age calculation.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#465763"/></marker></defs>
+<rect x="1" y="1" width="998" height="350" rx="16" fill="#fafaf7" stroke="#d5dbd6"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<text x="29" y="37" fill="#18352d" font-size="25" font-weight="700">How the records become phenotypes</text>
+<text x="29" y="67" fill="#45555d" font-size="16">Station records and official test weighings carry different evidence.</text>
+<g fill="none" stroke="#465763" stroke-width="2">
+<path d="M216 155 H234 V123 H251" marker-end="url(#arrow)"/><path d="M234 155 V194 H251" marker-end="url(#arrow)"/>
+<path d="M447 123 H468 V157 H486" marker-end="url(#arrow)"/><path d="M447 194 H468 V157"/>
+<path d="M698 157 H741" marker-end="url(#arrow)"/><path d="M439 281 H484" marker-end="url(#arrow)"/>
+</g>
+<g stroke-width="1.5">
+<rect x="29" y="112" width="187" height="88" rx="9" fill="#f4f1e7" stroke="#c7b98c"/>
+<rect x="254" y="98" width="193" height="51" rx="8" fill="#e3f1e9" stroke="#82ad91"/>
+<rect x="254" y="169" width="193" height="51" rx="8" fill="#e4f0f5" stroke="#83aabd"/>
+<rect x="490" y="111" width="208" height="91" rx="9" fill="#f1f1ec" stroke="#a6b0a8"/>
+<rect x="745" y="104" width="226" height="107" rx="9" fill="#e5efe8" stroke="#82a990"/>
+<rect x="29" y="247" width="410" height="68" rx="9" fill="#f6f2e8" stroke="#c7b98c"/>
+<rect x="490" y="247" width="481" height="68" rx="9" fill="#f3eee2" stroke="#c5b789"/>
+</g>
+<g fill="#192f2b" font-size="19" font-weight="700" text-anchor="middle">
+<text x="122" y="150">5 devices</text><text x="350" y="130">Feed intake QC</text><text x="350" y="201">Body weight QC</text>
+<text x="594" y="146">Daily records</text><text x="858" y="140">ADG · ADFI · FCR</text>
+<text x="234" y="276">Official cage weighings</text><text x="730" y="276">Standardised age and gain</text></g>
+<g fill="#374950" font-size="16" text-anchor="middle">
+<text x="122" y="176">or STANDARD input</text><text x="594" y="173">Pig, date and window</text>
+<text x="858" y="168">Optional meal, visit</text><text x="858" y="189">and resilience traits</text>
+<text x="234" y="299">Roster, birth date and fasting evidence</text><text x="730" y="299">GB/T 45554-2025 · 30 kg and 120 kg</text>
+</g></g></svg>
