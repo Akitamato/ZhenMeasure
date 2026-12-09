@@ -1,0 +1,3 @@
+# Keep the author list, title and version tied to the installed release.
+# R uses the validated Authors@R field to construct the software bibentry.
+utils::citation(auto = meta)

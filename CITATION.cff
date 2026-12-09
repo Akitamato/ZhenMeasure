@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use ZhenMeasure in your research, please cite this software."
+title: "ZhenMeasure: Pig Feeding Station Data Standardization, Quality Control and Phenotype Toolkit"
+type: software
+authors:
+  - given-names: "LiaoYiHui"
+  - given-names: "WeiYi"
+  - given-names: "TangZhenShuang"
+  - given-names: "YinLiLin"
+version: "1.5.0"
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/Akitamato/ZhenMeasure"
