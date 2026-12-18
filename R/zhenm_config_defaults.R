@@ -6,6 +6,14 @@
 #' @param qc_method QC method: "national_standard" (the only supported method since V1.0.0)
 #' @return A list of configuration parameters
 #'
+#' @section Completeness boundary:
+#' Set \code{national_standard$missing_rate_mode} to \code{"integer_days"} to
+#' compare the number of missing dates with the largest whole-day allowance.
+#' The inclusive span runs from the first date to the last. At a limit of
+#' 15 percent, nine missing days in sixty pass this check and ten fail.
+#' The default \code{"legacy"} retains the original floating-point comparison
+#' and may reject equality. All other eligibility checks still apply.
+#'
 #' @section Weight window and whole-animal eligibility:
 #' In a whole-window standard phenotype, weights within \code{test_weight_range} (default 45 to 110 kg) define the endpoint dates.
 #' Eligible feed between those dates contributes even on days without a usable weight.
@@ -109,6 +117,7 @@ ZhenM_default_config <- function(qc_method = "national_standard") {
     min_test_days = 60,
     min_stage_days = 20,
     max_missing_rate = 0.15,
+    missing_rate_mode = "legacy",
 
     # FCR ranges (Table 2)
     fcr_ranges = data.frame(
@@ -227,6 +236,11 @@ ZhenM_merge_config <- function(user_config = NULL, qc_method = "national_standar
   }
 
   merged <- utils::modifyList(default, user_config)
+  mode <- merged$national_standard[["missing_rate_mode"]] %||% "legacy"
+  if (!is.character(mode) || length(mode) != 1L ||
+      !mode %in% c("legacy", "integer_days")) {
+    stop("missing_rate_mode must be 'legacy' or 'integer_days'", call. = FALSE)
+  }
   if (is.null(merged$national_standard)) merged$national_standard <- default$national_standard
   merged$national_standard[["feed_impute_mode"]] <- .feed_gap_mode(merged$national_standard)
   require_full <- merged$national_standard$require_full_weight_range

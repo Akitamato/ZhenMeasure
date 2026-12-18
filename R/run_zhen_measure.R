@@ -55,6 +55,25 @@
 #'   settings are restored when the function exits.
 #' @param data In-memory STANDARD data frame; omit data_path and format_path.
 #'   Set \code{config$standard_input_tz} for the station calendar (default UTC).
+#' @section Corrected visit records:
+#' \code{corrected_records} and \code{corrected_records.csv} include four visit
+#' audit fields. \code{raw_feed_g} is the standardized visit amount in grams
+#' before value masking and record-level correction. \code{feed_counted_g}
+#' is the amount available to the initial daily sum after record correction
+#' and the day-wide visit-range check. Zero distinguishes a measured zero
+#' or a recorded amount explicitly set to zero. Missing denotes unavailable
+#' intake, an unconfirmed zero, a noncontributing weight-only row or a day
+#' rejected by the visit-range check. \code{feed_day_range_rejected} identifies
+#' that day-wide check. \code{feed_record_action} records the visit reason,
+#' including \code{observed_zero}, \code{missing_or_nonfinite}, zeroing by
+#' rule, \code{rate_cap}, \code{p99_cap} and \code{rate_then_p99_cap}. The
+#' combined code requires both rules to lower the value in that order.
+#' The legacy cleaned \code{feed_g} remains available. The carried import-time
+#' day total is now \code{imported_daily_feed_g}. It repeats on visits with
+#' the same source total and can include records later removed at QC. Read
+#' \code{daily_records} for analysis-day intake after daily QC, daily model
+#' adjustments and imputation. The visit export covers the rows retained by
+#' its existing cleaning and animal filters.
 #' @return List with processed data and phenotypes. STANDARD also returns standard_input diagnostics.
 #' @export
 run_zhen_measure <- function(data_path = NULL, data_type = NULL, format_path = NULL,
@@ -221,12 +240,20 @@ run_zhen_measure <- function(data_path = NULL, data_type = NULL, format_path = N
         corrected_records_output[is_outlier_feed == TRUE, c("feed_g", "Feed_intake") := NA_real_]
       }
     }
-    # Select business fields by name from the standard schema.
+    message("Step 5: Converting to daily format (filtered)...")
+    if (!is.null(logger)) logger$section("Step 5: \u8f6c\u6362\u4e3a\u65e5\u6c47\u603b\u683c\u5f0f\uff08\u6392\u9664\u5f02\u5e38\u8bb0\u5f55\uff09")
+    daily_data <- .aggregate_records_with_qc(standard_data, cfg,
+                                            visit_export = corrected_records_output)
+    # Export selection follows capture while rows are still aligned.
     schema_fields <- ZhenM_standard_record_fields()[field != "source_file", field]
     trace_cols <- if (is_log_device) c("input_workbook", "input_sheet", "input_data_row") else character()
     if (standard_mode) trace_cols <- c("visit_id", "end_time_inferred", "duration_inferred", "standard_input_row")
-    keep_cols <- intersect(c(schema_fields, "weight_time", "is_weight_only", trace_cols, "visit_clock_observed"), names(corrected_records_output))
+    keep_cols <- intersect(c(schema_fields, "weight_time", "is_weight_only", trace_cols, "visit_clock_observed",
+                             "raw_feed_g", "feed_counted_g", "feed_record_action", "feed_day_range_rejected"), names(corrected_records_output))
     corrected_records_output <- corrected_records_output[, ..keep_cols]
+    if ("daily_feed_g" %in% names(corrected_records_output)) {
+      data.table::setnames(corrected_records_output, "daily_feed_g", "imported_daily_feed_g")
+    }
     
     # Drop visits with neither intake nor weight.
     if ("weight_g" %in% names(corrected_records_output) && "feed_g" %in% names(corrected_records_output)) {
@@ -237,9 +264,6 @@ run_zhen_measure <- function(data_path = NULL, data_type = NULL, format_path = N
       }
     }
     
-    message("Step 5: Converting to daily format (filtered)...")
-    if (!is.null(logger)) logger$section("Step 5: \u8f6c\u6362\u4e3a\u65e5\u6c47\u603b\u683c\u5f0f\uff08\u6392\u9664\u5f02\u5e38\u8bb0\u5f55\uff09")
-    daily_data <- ZhenM_standard_to_daily_filtered(standard_data, cfg)
     if (is_log_device) steps[[length(steps)+1L]] <- .device_pipeline_count(daily_data, "qc_daily", "animal_id", "daily_feed_g")
     
     if (!is.null(logger)) {

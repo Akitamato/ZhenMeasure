@@ -133,7 +133,24 @@ ZhenM_qc_overall <- function(
   ), by = animal_id]
 
   completeness[, missing_rate := 1 - n_valid_days / n_test_days]
-  completeness[, is_incomplete := n_test_days < min_test_days | missing_rate > max_missing_rate]
+  if (identical(cfg[[qc_method]][["missing_rate_mode"]], "integer_days")) {
+    # Compare observed missing days with the largest permitted whole-day count.
+    # The ratio check corrects products such as 100 * 0.29 just below 29.
+    if (!is.numeric(max_missing_rate) || length(max_missing_rate) != 1L ||
+        !is.finite(max_missing_rate) || max_missing_rate < 0 || max_missing_rate > 1) {
+      stop("max_missing_rate must be a finite number between 0 and 1", call. = FALSE)
+    }
+    total <- completeness$n_test_days
+    allowed <- floor(total * max_missing_rate)
+    allowed <- allowed + ((allowed + 1) / total <= max_missing_rate) -
+      (allowed / total > max_missing_rate)
+    completeness$is_incomplete <- total < min_test_days |
+      (total - completeness$n_valid_days) > allowed
+    log_detail("Completeness mode: integer_days")
+  } else {
+    # Preserve the original floating-point boundary for reproducibility.
+    completeness[, is_incomplete := n_test_days < min_test_days | missing_rate > max_missing_rate]
+  }
 
   incomplete_ids <- completeness[is_incomplete == TRUE, animal_id]
   removed_ids_incomplete <- incomplete_ids

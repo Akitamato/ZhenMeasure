@@ -22,12 +22,17 @@
 #' @return A daily-level table aggregated by animal and date with daily_weight_g and enhanced feed QC
 #' @export
 ZhenM_standard_to_daily_filtered <- function(standard_records, config = NULL) {
+  .aggregate_records_with_qc(standard_records, config)
+}
+
+.aggregate_records_with_qc <- function(standard_records, config, visit_export = NULL) {
   if (!data.table::is.data.table(standard_records)) {
     standard_records <- data.table::as.data.table(standard_records)
   }
   
   dt <- data.table::copy(standard_records)
   if ("weight_time" %in% names(dt) && !"is_weight_only" %in% names(dt)) {
+    if (!is.null(visit_export)) stop("Visit export requires already separated measurement rows.", call. = FALSE)
     dt <- .yx_event_rows(ZhenM_validate_standard_records(dt, strict = FALSE))
   }
   
@@ -123,10 +128,13 @@ ZhenM_standard_to_daily_filtered <- function(standard_records, config = NULL) {
 
   # Correct flagged visits before summing intake. If record correction is disabled or unavailable, zero the flagged amounts.
   # The optional mixed model reads the original visit values; an unsuccessful fit leaves the daily aggregate intact.
+  audit_visits <- !is.null(visit_export)
+  record_action <- NULL
   if (!is.null(feed_col) && use_record_fix) {
     corrected <- .correct_feed_records(
-      dt, speed_max = if (!is.null(ns_cfg$speed_max)) as.numeric(ns_cfg$speed_max) else 170)
+      dt, speed_max = if (!is.null(ns_cfg$speed_max)) as.numeric(ns_cfg$speed_max) else 170, audit = audit_visits)
     if (corrected$success) {
+      record_action <- corrected$record_action
       dt[, feed_filtered := corrected$feed_corrected]
     } else {
       dt[, feed_filtered := ifelse(is_outlier_feed == TRUE, 0, get(feed_col))]
@@ -250,6 +258,9 @@ ZhenM_standard_to_daily_filtered <- function(standard_records, config = NULL) {
     data.table::setnames(result, id_col, "animal_id")
   }
   
+  if (audit_visits) {
+    .write_visit_feed_fields(visit_export, dt, result, id_col, raw_feed, valid_zero, record_action)
+  }
   data.table::setorder(result, animal_id, record_date)
 
   if (.partial_feed_method(config) == "kalman_pooled") {
@@ -337,10 +348,11 @@ ZhenM_standard_to_daily_filtered <- function(standard_records, config = NULL) {
 #'   speed_too_fast records (feed \u2264 speed_max \u00d7 duration/60). Defaults to 170;
 #'   callers should thread `ns_cfg$speed_max` so the record-level cap and the
 #'   LMM add-back cap (issue #12) stay on the same config value.
-#' @return list(success, feed_corrected). feed_corrected is a numeric vector
-#'   aligned with dt rows.
+#' @param audit Logical. When TRUE, include row-aligned codes for applied record actions.
+#' @return A list with success and the row-aligned numeric feed_corrected vector.
+#'   A successful call also returns integer record_action codes when audit is TRUE.
 #' @keywords internal
-.correct_feed_records <- function(dt, speed_max = 170) {
+.correct_feed_records <- function(dt, speed_max = 170, audit = FALSE) {
   feed_col <- if ("feed_g" %in% names(dt)) "feed_g"
               else if ("Feed_intake" %in% names(dt)) "Feed_intake" else NULL
   if (is.null(feed_col) || !"is_outlier_feed" %in% names(dt)) {
@@ -353,17 +365,30 @@ ZhenM_standard_to_daily_filtered <- function(standard_records, config = NULL) {
   # Work on the feed vector so record correction leaves the caller's table intact.
   #
   fc <- as.numeric(dt[[feed_col]])
+  action <- if (audit) rep.int(0L, length(fc)) else NULL
 
   # The caller supplies the configured maximum intake rate in grams per minute.
 
   # Remove amounts attributed to noise.
   if ("flag_feed_negative" %in% names(dt)) {
+    if (audit) {
+      zeroed <- dt[["flag_feed_negative"]] %in% TRUE & !is.na(fc) & fc != 0
+      action[zeroed] <- 1L
+    }
     fc[dt[["flag_feed_negative"]] %in% TRUE] <- 0
   }
   if ("flag_speed_extreme_low_feed" %in% names(dt)) {
+    if (audit) {
+      zeroed <- dt[["flag_speed_extreme_low_feed"]] %in% TRUE & !is.na(fc) & fc != 0
+      action[zeroed] <- 2L
+    }
     fc[dt[["flag_speed_extreme_low_feed"]] %in% TRUE] <- 0
   }
   if ("flag_speed_zero_long_duration" %in% names(dt)) {
+    if (audit) {
+      zeroed <- dt[["flag_speed_zero_long_duration"]] %in% TRUE & !is.na(fc) & fc != 0
+      action[zeroed] <- 3L
+    }
     fc[dt[["flag_speed_zero_long_duration"]] %in% TRUE] <- 0
   }
 
@@ -371,6 +396,7 @@ ZhenM_standard_to_daily_filtered <- function(standard_records, config = NULL) {
   if ("flag_speed_too_fast" %in% names(dt) && !is.null(dur_col)) {
     .cap <- speed_max * as.numeric(dt[[dur_col]]) / 60
     hit <- which(dt[["flag_speed_too_fast"]] %in% TRUE & !is.na(.cap) & .cap > 0)
+    if (audit) action[hit[which(fc[hit] > .cap[hit])]] <- 4L
     if (length(hit) > 0) fc[hit] <- pmin(fc[hit], .cap[hit])
   }
 
@@ -390,6 +416,10 @@ ZhenM_standard_to_daily_filtered <- function(standard_records, config = NULL) {
       ok <- !is.na(p99v)
       if (any(ok)) {
         j <- idx_hi[ok]
+        if (audit) {
+          lowered <- j[which(fc[j] > p99v[ok])]
+          action[lowered] <- ifelse(action[lowered] == 4L, 6L, 5L)
+        }
         fc[j] <- pmin(fc[j], p99v[ok])
       }
     }
@@ -400,7 +430,9 @@ ZhenM_standard_to_daily_filtered <- function(standard_records, config = NULL) {
   n_corrected <- sum(dt$is_outlier_feed == TRUE, na.rm = TRUE)
   message(sprintf("Record-level feed correction: corrected %d flagged records via physics rules.", n_corrected))
 
-  list(success = TRUE, feed_corrected = fc)
+  result <- list(success = TRUE, feed_corrected = fc)
+  if (audit) result$record_action <- action
+  result
 }
 
 #' FCR anchor correction: cap daily feed intake by national FCR ranges

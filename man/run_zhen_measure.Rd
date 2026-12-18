@@ -116,6 +116,27 @@ Use \code{ZhenM_check_standard_data()} to check units, headers and
 event identity before running QC. The installed Chinese guide is at
 \code{system.file("standard-input", "standard-input-guide.md", package = "ZhenMeasure")}.
 }
+\section{Corrected visit records}{
+\code{corrected_records} and \code{corrected_records.csv} include four visit
+audit fields. \code{raw_feed_g} is the standardized visit amount in grams
+before value masking and record-level correction. \code{feed_counted_g}
+is the amount available to the initial daily sum after record correction
+and the day-wide visit-range check. Zero distinguishes a measured zero
+or a recorded amount explicitly set to zero. Missing denotes unavailable
+intake, an unconfirmed zero, a noncontributing weight-only row or a day
+rejected by the visit-range check. \code{feed_day_range_rejected} identifies
+that day-wide check. \code{feed_record_action} records the visit reason,
+including \code{observed_zero}, \code{missing_or_nonfinite}, zeroing by
+rule, \code{rate_cap}, \code{p99_cap} and \code{rate_then_p99_cap}. The
+combined code requires both rules to lower the value in that order.
+The legacy cleaned \code{feed_g} remains available. The carried import-time
+day total is now \code{imported_daily_feed_g}. It repeats on visits with
+the same source total and can include records later removed at QC. Read
+\code{daily_records} for analysis-day intake after daily QC, daily model
+adjustments and imputation. The visit export covers the rows retained by
+its existing cleaning and animal filters.
+}
+
 \examples{
 \dontrun{
 run_zhen_measure("visits.xlsx", "STANDARD",

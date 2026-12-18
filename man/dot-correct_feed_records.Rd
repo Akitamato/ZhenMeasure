@@ -4,7 +4,7 @@
 \alias{.correct_feed_records}
 \title{Record-level feed intake correction by flag type (physics caps)}
 \usage{
-.correct_feed_records(dt, speed_max = 170)
+.correct_feed_records(dt, speed_max = 170, audit = FALSE)
 }
 \arguments{
 \item{dt}{Standard-record-level data.table with feed QC flags}
@@ -13,10 +13,12 @@
 speed_too_fast records (feed ≤ speed_max × duration/60). Defaults to 170;
 callers should thread `ns_cfg$speed_max` so the record-level cap and the
 LMM add-back cap (issue #12) stay on the same config value.}
+
+\item{audit}{Logical. When TRUE, include row-aligned codes for applied record actions.}
 }
 \value{
-list(success, feed_corrected). feed_corrected is a numeric vector
-  aligned with dt rows.
+A list with success and the row-aligned numeric feed_corrected vector.
+  A successful call also returns integer record_action codes when audit is TRUE.
 }
 \description{
 Corrects the feed intake of flagged records using flag-specific physical

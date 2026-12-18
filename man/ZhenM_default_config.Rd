@@ -16,6 +16,15 @@ A list of configuration parameters
 Returns default configuration parameters for quality control, imputation,
 and phenotype calculation using the national standard method.
 }
+\section{Completeness boundary}{
+
+Set \code{national_standard$missing_rate_mode} to \code{"integer_days"} to
+compare the number of missing dates with the largest whole-day allowance.
+The inclusive span runs from the first date to the last. At a limit of
+15 percent, nine missing days in sixty pass this check and ten fail.
+The default \code{"legacy"} retains the original floating-point comparison
+and may reject equality. All other eligibility checks still apply.
+}
 \section{Weight window and whole-animal eligibility}{
 
 In a whole-window standard phenotype, weights within \code{test_weight_range} (default 45 to 110 kg) define the endpoint dates.

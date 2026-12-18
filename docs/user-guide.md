@@ -55,3 +55,12 @@ ZhenM_check_standard_data(data = template)
 - 默认只给出所选流程的表型。残余采食量（RFI）需要明确的同群信息，国标达重日龄需要相应的称重与停料记录。普通设备称重本身不能证明国标称重条件。
 
 可在 R 中用 `?run_zhen_measure` 看主入口参数，通过 `help(package = "ZhenMeasure")` 查看各个性状的函数和参数。进阶 STANDARD 示例另备 30 头虚构猪和相应分群、称重元数据，放在 `demo/advanced`。这 30 头包含前面的 8 头，不应相加当成 38 头。
+
+
+## 1.5.1 的访问明细和缺失日期
+
+逐次访问表中，原来的 daily_feed_g 改名为 imported_daily_feed_g。它保存导入时携带的日合计，同一天可能重复出现，不能按行累加。算每天最终吃了多少，请读日表中的 daily_feed_g。
+
+raw_feed_g 保存标准化后的原始克数，feed_counted_g 记录首次按日汇总时该行计入的克数。feed_record_action 解释这次访问怎样处理，feed_day_range_rejected 说明整天是否因量程检查被排除。明细仅覆盖保留下来的行。日级校正和插补不会倒填到访问记录里。
+
+缺失率沿用旧版浮点判断。要按整数天数算，在调用 run_zhen_measure 时传入 config = list(national_standard = list(missing_rate_mode = "integer_days"))。上限为 15% 时，60 天缺 9 天可通过这一项检查，缺 10 天不能通过。其他筛选条件照常执行。
