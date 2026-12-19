@@ -10,7 +10,7 @@ if (file.exists(out) && (!dir.exists(out) || length(list.files(out, all.files = 
   stop("Use an empty or new output directory: ", out)
 }
 library(ZhenMeasure)
-stopifnot(as.character(packageVersion("ZhenMeasure")) == "1.5.0")
+stopifnot(packageVersion("ZhenMeasure") >= "1.5.0")
 input <- file.path(device, "raw")
 mapping <- file.path(device, "format", "mapping.json")
 birth <- if (device %in% c("STANDARD", "YANGXIANG")) NULL else "shared/birth.csv"

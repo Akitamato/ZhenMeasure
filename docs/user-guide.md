@@ -63,4 +63,10 @@ ZhenM_check_standard_data(data = template)
 
 raw_feed_g 保存标准化后的原始克数，feed_counted_g 记录首次按日汇总时该行计入的克数。feed_record_action 解释这次访问怎样处理，feed_day_range_rejected 说明整天是否因量程检查被排除。明细仅覆盖保留下来的行。日级校正和插补不会倒填到访问记录里。
 
-缺失率沿用旧版浮点判断。要按整数天数算，在调用 run_zhen_measure 时传入 config = list(national_standard = list(missing_rate_mode = "integer_days"))。上限为 15% 时，60 天缺 9 天可通过这一项检查，缺 10 天不能通过。其他筛选条件照常执行。
+## 1.5.2 的缺失日期判断
+
+所有设备和标准输入都按整数天数判断。每头猪从首条记录到末条记录，首尾都算。某天有多条记录只算一天。这个阶段统计完全没有记录的日期，单独缺少体重或采食值不等于这一天没有记录。
+
+默认上限仍为 15%。60 天缺 9 天正好达标。63 天或 66 天也最多缺 9 天，67 天才允许缺 10 天。通过这一项后仍需通过其余质控。旧版本恰好达到上限时可能误剔，所以升级后部分个体可能重新进入后续分析。
+
+要改比例，可设置 `config = list(national_standard = list(max_missing_rate = 0.20))`。请移除旧配置中的 `missing_rate_mode`。旧值 `integer_days` 仍能运行，旧值 `legacy` 会提示并统一按整数天数判断。

@@ -7,12 +7,11 @@
 #' @return A list of configuration parameters
 #'
 #' @section Completeness boundary:
-#' Set \code{national_standard$missing_rate_mode} to \code{"integer_days"} to
-#' compare the number of missing dates with the largest whole-day allowance.
-#' The inclusive span runs from the first date to the last. At a limit of
-#' 15 percent, nine missing days in sixty pass this check and ten fail.
-#' The default \code{"legacy"} retains the original floating-point comparison
-#' and may reject equality. All other eligibility checks still apply.
+#' Every input uses whole missing dates. The inclusive span runs from the
+#' first recorded date to the last. The largest allowed number of missing
+#' dates is the span times \code{national_standard$max_missing_rate}, rounded
+#' down to a whole day. At 15 percent, nine missing days in sixty pass this
+#' check and ten fail. Other eligibility checks still apply.
 #'
 #' @section Weight window and whole-animal eligibility:
 #' In a whole-window standard phenotype, weights within \code{test_weight_range} (default 45 to 110 kg) define the endpoint dates.
@@ -117,7 +116,6 @@ ZhenM_default_config <- function(qc_method = "national_standard") {
     min_test_days = 60,
     min_stage_days = 20,
     max_missing_rate = 0.15,
-    missing_rate_mode = "legacy",
 
     # FCR ranges (Table 2)
     fcr_ranges = data.frame(
@@ -218,6 +216,19 @@ ZhenM_merge_config <- function(user_config = NULL, qc_method = "national_standar
 
   if (is.null(user_config)) return(default)
 
+  # Accept saved 1.5.1 settings without exposing a second completeness rule.
+  mode <- user_config[["national_standard"]][["missing_rate_mode"]]
+  if (!is.null(mode)) {
+    if (!is.character(mode) || length(mode) != 1L ||
+        !mode %in% c("legacy", "integer_days")) {
+      stop("Remove the obsolete missing_rate_mode setting.", call. = FALSE)
+    }
+    if (mode == "legacy") {
+      warning("missing_rate_mode = 'legacy' was retired. All inputs now use whole missing days. Remove this setting.", call. = FALSE)
+    }
+    user_config[["national_standard"]][["missing_rate_mode"]] <- NULL
+  }
+
   # Report retired keys separately from unrecognized keys.
   removed_keys <- .removed_config_keys(user_config)
   for (nm in names(removed_keys)) {
@@ -236,11 +247,6 @@ ZhenM_merge_config <- function(user_config = NULL, qc_method = "national_standar
   }
 
   merged <- utils::modifyList(default, user_config)
-  mode <- merged$national_standard[["missing_rate_mode"]] %||% "legacy"
-  if (!is.character(mode) || length(mode) != 1L ||
-      !mode %in% c("legacy", "integer_days")) {
-    stop("missing_rate_mode must be 'legacy' or 'integer_days'", call. = FALSE)
-  }
   if (is.null(merged$national_standard)) merged$national_standard <- default$national_standard
   merged$national_standard[["feed_impute_mode"]] <- .feed_gap_mode(merged$national_standard)
   require_full <- merged$national_standard$require_full_weight_range

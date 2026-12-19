@@ -18,12 +18,11 @@ and phenotype calculation using the national standard method.
 }
 \section{Completeness boundary}{
 
-Set \code{national_standard$missing_rate_mode} to \code{"integer_days"} to
-compare the number of missing dates with the largest whole-day allowance.
-The inclusive span runs from the first date to the last. At a limit of
-15 percent, nine missing days in sixty pass this check and ten fail.
-The default \code{"legacy"} retains the original floating-point comparison
-and may reject equality. All other eligibility checks still apply.
+Every input uses whole missing dates. The inclusive span runs from the
+first recorded date to the last. The largest allowed number of missing
+dates is the span times \code{national_standard$max_missing_rate}, rounded
+down to a whole day. At 15 percent, nine missing days in sixty pass this
+check and ten fail. Other eligibility checks still apply.
 }
 \section{Weight window and whole-animal eligibility}{
 

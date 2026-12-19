@@ -7,7 +7,7 @@ authors:
   - given-names: "WeiYi"
   - given-names: "TangZhenShuang"
   - given-names: "YinLiLin"
-version: "1.5.1"
-date-released: 2026-12-18
+version: "1.5.2"
+date-released: 2026-12-19
 license: MIT
 repository-code: "https://github.com/Akitamato/ZhenMeasure"
